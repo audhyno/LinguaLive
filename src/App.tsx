@@ -5,6 +5,11 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
+  connectLiveSession,
+  type LiveConnection,
+  type LiveEvent,
+} from "./utils/liveClient";
+import {
   Volume2,
   Send,
   Sparkles,
@@ -202,7 +207,7 @@ export default function App() {
   const [liveOutputCaption, setLiveOutputCaption] = useState<string>("");
 
   // Refs for WebSocket & WebAudio
-  const wsRef = useRef<WebSocket | null>(null);
+  const wsRef = useRef<LiveConnection | null>(null);
   const isMutedRef = useRef<boolean>(false);
   const isConnectedRef = useRef<boolean>(false);
   const inputAudioCtxRef = useRef<AudioContext | null>(null);
@@ -432,41 +437,22 @@ export default function App() {
       analyser.connect(processor);
       processor.connect(inputCtx.destination);
 
-      const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const query = new URLSearchParams({
-        language: currentScenario.language,
-        level: selectedCefr,
-        voice: selectedVoice,
-        partnerName: currentScenario.partnerName,
-        partnerRole: currentScenario.partnerRole,
-        scenarioTitle: currentScenario.title,
-        settingDescription: currentScenario.settingDescription,
-        scaffoldingMode,
-        milestones: JSON.stringify(currentScenario.milestones),
-      });
-
-      const ws = new WebSocket(
-        `${wsProto}//${window.location.host}/live?${query.toString()}`
-      );
-      wsRef.current = ws;
-
       processor.onaudioprocess = (e) => {
         if (
           !isConnectedRef.current ||
           isMutedRef.current ||
           !wsRef.current ||
-          wsRef.current.readyState !== WebSocket.OPEN
+          !wsRef.current.isOpen()
         ) {
           return;
         }
         const channelData = e.inputBuffer.getChannelData(0);
         const base64Audio = float32ToPcm16Base64(channelData);
-        wsRef.current.send(JSON.stringify({ type: "audio", audio: base64Audio }));
+        wsRef.current.sendAudio(base64Audio);
       };
 
-      ws.onmessage = (event) => {
+      const handleLiveEvent = (msg: LiveEvent) => {
         try {
-          const msg = JSON.parse(event.data);
 
           if (msg.type === "connected") {
             isConnectedRef.current = true;
@@ -547,7 +533,8 @@ export default function App() {
               );
             }
           } else if (msg.type === "toolCall") {
-            const { name, args } = msg;
+            const { name } = msg;
+            const args = msg.args as any;
             if (name === "logGrammarCorrection" && args) {
               setGrammarLog((prev) => [
                 {
@@ -603,20 +590,36 @@ export default function App() {
             stopLiveSession();
           }
         } catch (err) {
-          console.error("Error parsing Live WS message:", err);
+          console.error("Error handling Live message:", err);
         }
       };
 
-      ws.onerror = () => {
-        setLiveError(
-          "Koneksi WebSocket ke Gemini Live terputus. Anda tetap dapat berlatih menggunakan tombol Ulangi Kata dan kolom percakapan di bawah."
-        );
-        stopLiveSession();
-      };
-
-      ws.onclose = () => {
-        stopLiveSession();
-      };
+      const connection = await connectLiveSession(
+        {
+          language: currentScenario.language,
+          level: selectedCefr,
+          voice: selectedVoice,
+          partnerName: currentScenario.partnerName,
+          partnerRole: currentScenario.partnerRole,
+          scenarioTitle: currentScenario.title,
+          settingDescription: currentScenario.settingDescription,
+          scaffoldingMode,
+          milestones: currentScenario.milestones,
+        },
+        handleLiveEvent
+      );
+      if (!mediaStreamRef.current) {
+        // Session was stopped while connecting.
+        connection.close();
+        return;
+      }
+      wsRef.current = connection;
+      // onopen can fire before connect() resolves; mark connected here as well.
+      if (connection.isOpen()) {
+        isConnectedRef.current = true;
+        setIsConnected(true);
+        setIsConnecting(false);
+      }
     } catch (err: any) {
       console.error("Failed to start microphone or Live session:", err);
       setLiveError(
@@ -723,9 +726,9 @@ export default function App() {
     if (
       isConnected &&
       wsRef.current &&
-      wsRef.current.readyState === WebSocket.OPEN
+      wsRef.current.isOpen()
     ) {
-      wsRef.current.send(JSON.stringify({ type: "text", text: content }));
+      wsRef.current.sendText(content);
       enrichTurnWithWordBreakdown(
         userTurnId,
         content,
