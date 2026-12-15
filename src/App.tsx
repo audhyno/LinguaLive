@@ -27,6 +27,11 @@ import {
   Search,
   Repeat,
   Check,
+  MessagesSquare,
+  Globe2,
+  Library,
+  SpellCheck,
+  Radio,
 } from "lucide-react";
 import {
   ROLEPLAY_SCENARIOS,
@@ -924,7 +929,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       {/* Top Bar Contract: Strictly 1 row, 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-6 py-4">
+      <header className="sticky top-0 z-30 bg-white/75 backdrop-blur-xl border-b border-slate-200/70 px-4 sm:px-6 py-3">
         <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-8">
           {/* Zone 1: Single text element wordmark */}
           <a
@@ -933,15 +938,20 @@ export default function App() {
               e.preventDefault();
               setActiveTab("studio");
             }}
-            className="font-display text-xl font-semibold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
           >
-            LinguaLive
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30">
+              <MessagesSquare className="h-[18px] w-[18px]" />
+            </span>
+            <span className="font-display text-xl font-semibold tracking-tight text-slate-900">
+              Lingua<span className="text-indigo-600">Live</span>
+            </span>
           </a>
 
           {/* Zone 2: 4 concise single-line navigation links */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+            className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100/80 text-sm font-medium text-slate-600"
           >
             {(
               [
@@ -955,10 +965,10 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 ${
                   activeTab === item.id
-                    ? "border-[#0284C7] text-slate-900 font-semibold"
-                    : "border-transparent hover:text-slate-900 hover:border-slate-300"
+                    ? "bg-white text-indigo-700 font-semibold shadow-sm"
+                    : "hover:text-slate-900"
                 }`}
               >
                 {item.label}
@@ -978,47 +988,66 @@ export default function App() {
                   startLiveSession();
                 }
               }}
-              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              className={`whitespace-nowrap shrink-0 ${
                 isConnected
-                  ? "bg-red-600 text-white hover:bg-red-700"
-                  : "bg-[#0284C7] text-white hover:bg-[#0369A1]"
+                  ? "inline-flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold rounded-xl bg-rose-500 text-white hover:bg-rose-600"
+                  : "btn-primary"
               }`}
             >
-              {isConnected ? "Akhiri Sesi Suara" : "Mulai Suara Live"}
+              <Radio className="h-4 w-4" />
+              <span className="hidden min-[380px]:inline">
+                {isConnected ? "Akhiri Sesi" : "Mulai Live"}
+              </span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Navigation Bar */}
-      <div className="md:hidden flex items-center gap-2 px-4 py-2.5 bg-white border-b border-slate-200 overflow-x-auto">
-        {(
-          [
-            { id: "studio", label: "Studio Percakapan" },
-            { id: "scenarios", label: "Pilihan Bahasa" },
-            { id: "vocabulary", label: "Kamus Per Kata" },
-            { id: "grammar", label: "Koreksi Kata" },
-          ] as const
-        ).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setActiveTab(item.id)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
-              activeTab === item.id
-                ? "bg-slate-900 text-white"
-                : "text-slate-600 hover:bg-slate-100"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {/* Mobile bottom tab bar */}
+      <nav
+        aria-label="Navigasi utama"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/70 bg-white/85 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-4">
+          {(
+            [
+              { id: "studio", label: "Studio", Icon: MessagesSquare },
+              { id: "scenarios", label: "Bahasa", Icon: Globe2 },
+              { id: "vocabulary", label: "Kamus", Icon: Library },
+              { id: "grammar", label: "Koreksi", Icon: SpellCheck },
+            ] as const
+          ).map(({ id, label, Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(id);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${
+                  active ? "text-indigo-700" : "text-slate-500"
+                }`}
+              >
+                <span
+                  className={`grid h-8 w-12 place-items-center rounded-full transition ${
+                    active ? "bg-indigo-100" : ""
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-6 py-8">
+      <main className="flex-1 max-w-[1380px] w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-8 pb-28 md:pb-10">
         {liveError && (
-          <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start justify-between gap-4">
+          <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start justify-between gap-4">
             <div className="flex items-start gap-3 text-sm text-amber-900">
               <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div>
@@ -1040,14 +1069,14 @@ export default function App() {
         {activeTab === "studio" && (
           <div className="space-y-6">
             {/* Quick Language & Level Selector Bar */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
-                <div className="min-w-[270px] flex-1">
+            <div className="card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5">
+              <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4 flex-1 min-w-0">
+                <div className="sm:min-w-[270px] flex-1 min-w-0">
                   <label
                     htmlFor="scenario-switcher"
-                    className="block text-xs font-medium text-slate-500 mb-1"
+                    className="block text-xs font-semibold text-slate-500 mb-1.5"
                   >
-                    Pilih Bahasa &amp; Situasi Percakapan (Termasuk Bahasa Inggris)
+                    Bahasa &amp; situasi percakapan
                   </label>
                   <select
                     id="scenario-switcher"
@@ -1058,7 +1087,7 @@ export default function App() {
                       );
                       if (found) handleSelectScenario(found);
                     }}
-                    className="w-full px-3 py-2 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0284C7]"
+                    className="field"
                   >
                     {ROLEPLAY_SCENARIOS.map((sc) => (
                       <option key={sc.id} value={sc.id}>
@@ -1068,19 +1097,19 @@ export default function App() {
                   </select>
                 </div>
 
-                <div className="min-w-[230px]">
+                <div className="sm:min-w-[230px] min-w-0">
                   <label
                     htmlFor="cefr-selector"
-                    className="block text-xs font-medium text-slate-500 mb-1"
+                    className="block text-xs font-semibold text-slate-500 mb-1.5"
                   >
-                    Level Belajar Saat Ini
+                    Level belajar
                   </label>
                   <select
                     id="cefr-selector"
                     value={selectedCefr}
                     onChange={(e) => setSelectedCefr(e.target.value)}
                     disabled={isConnected}
-                    className="w-full px-3 py-2 text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0284C7] disabled:opacity-60"
+                    className="field"
                   >
                     {CEFR_LEVELS.map((lvl) => (
                       <option key={lvl.id} value={lvl.id}>
@@ -1092,24 +1121,24 @@ export default function App() {
               </div>
 
               {/* Tabular Session Metrics Strip */}
-              <div className="grid grid-cols-3 gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-6 shrink-0">
-                <div>
-                  <div className="text-xs text-slate-500">Tahap Ulangi</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-slate-900">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+                <div className="rounded-xl bg-indigo-50/70 ring-1 ring-indigo-100 px-3 py-2 lg:min-w-[110px]">
+                  <div className="text-[11px] font-medium text-indigo-700/80 truncate">Tahap Ulangi</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-indigo-950">
                     {completedDrillSteps.length} /{" "}
                     {currentScenario.repeatDrillSteps.length}
                   </div>
                 </div>
-                <div>
-                  <div className="text-xs text-slate-500">Target Selesai</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-slate-900">
+                <div className="rounded-xl bg-emerald-50/70 ring-1 ring-emerald-100 px-3 py-2 lg:min-w-[110px]">
+                  <div className="text-[11px] font-medium text-emerald-700/80 truncate">Target Selesai</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-emerald-950">
                     {completedMilestones.length} /{" "}
                     {currentScenario.milestones.length}
                   </div>
                 </div>
-                <div>
-                  <div className="text-xs text-slate-500">Koreksi Kata</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-slate-900">
+                <div className="rounded-xl bg-amber-50/70 ring-1 ring-amber-100 px-3 py-2 lg:min-w-[110px]">
+                  <div className="text-[11px] font-medium text-amber-700/80 truncate">Koreksi Kata</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-amber-950">
                     {
                       grammarLog.filter(
                         (g) => g.language === currentScenario.language
@@ -1148,17 +1177,22 @@ export default function App() {
 
                 {/* PANDUAN DARI DASAR: LATIHAN ULANGI KATA (REPEAT-AFTER-ME STEPPER) */}
                 {activeDrillStep && (
-                  <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
-                      <div className="flex items-center gap-2">
-                        <Repeat className="w-4 h-4 text-[#0284C7]" />
-                        <h3 className="text-base font-semibold text-slate-900">
-                          Panduan Percakapan Dari Dasar: Ulangi Kata Tutor
-                        </h3>
+                  <div className="card p-4 sm:p-6 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+                          <Repeat className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <h3 className="text-base font-semibold text-slate-900 leading-tight">
+                            Ulangi Kata Tutor
+                          </h3>
+                          <p className="text-xs text-slate-500">Latihan dari dasar, tahap demi tahap</p>
+                        </div>
                       </div>
 
                       {/* Step selector tabs */}
-                      <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                      <div className="grid grid-flow-col auto-cols-fr gap-1 p-1 bg-slate-100 rounded-xl">
                         {currentScenario.repeatDrillSteps.map((step, idx) => {
                           const isDone = completedDrillSteps.includes(idx);
                           return (
@@ -1166,9 +1200,9 @@ export default function App() {
                               key={step.stepNumber}
                               type="button"
                               onClick={() => setActiveDrillStepIndex(idx)}
-                              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 ${
+                              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap flex items-center justify-center gap-1 ${
                                 activeDrillStepIndex === idx
-                                  ? "bg-white text-slate-900 shadow-xs"
+                                  ? "bg-white text-indigo-700 shadow-sm"
                                   : "text-slate-600 hover:text-slate-900"
                               }`}
                             >
@@ -1182,9 +1216,9 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/60 border border-indigo-100 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="text-xs font-semibold text-[#0284C7]">
+                        <div className="text-xs font-semibold text-[#4F46E5]">
                           {activeDrillStep.stageLabel}
                         </div>
                         <div className="text-xs text-slate-600">
@@ -1193,7 +1227,7 @@ export default function App() {
                       </div>
 
                       <div>
-                        <div className="text-lg font-semibold text-slate-900 leading-snug">
+                        <div className="font-display text-xl sm:text-2xl font-semibold text-slate-900 leading-snug">
                           “{activeDrillStep.targetPhrase}”
                         </div>
                         <div className="font-mono text-xs text-slate-500 mt-1">
@@ -1207,7 +1241,7 @@ export default function App() {
                       {/* Per-word Bahasa Indonesia breakdown inside the Repeat Drill */}
                       <div>
                         <div className="text-xs font-medium text-slate-500 mb-2">
-                          Terjemahan Bahasa Indonesia Per Kata (Klik kata untuk dengar suara):
+                          Arti per kata — ketuk untuk dengar:
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {activeDrillStep.wordBreakdown.map((token, i) => (
@@ -1215,7 +1249,7 @@ export default function App() {
                               key={i}
                               type="button"
                               onClick={() => handlePronounceText(token.word)}
-                              className="text-left px-3 py-2 rounded-lg bg-white hover:bg-[#0284C7]/5 border border-slate-200 hover:border-[#0284C7]/40 transition-colors"
+                              className="text-left px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 shadow-[0_1px_0_rgba(15,23,42,0.04)] transition"
                             >
                               <div className="text-sm font-semibold text-slate-900">
                                 {token.word}
@@ -1223,7 +1257,7 @@ export default function App() {
                               <div className="font-mono text-[11px] text-slate-500">
                                 {token.reading}
                               </div>
-                              <div className="text-xs font-medium text-[#0284C7] mt-0.5">
+                              <div className="text-xs font-medium text-[#4F46E5] mt-0.5">
                                 {token.meaningId}
                               </div>
                             </button>
@@ -1231,17 +1265,17 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 pt-1">
                         <button
                           type="button"
                           onClick={() =>
                             handlePronounceText(activeDrillStep.targetPhrase)
                           }
                           disabled={isPronouncing}
-                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                          className="btn-ghost"
                         >
-                          <Volume2 className="w-4 h-4 text-[#0284C7]" />
-                          1. Dengarkan Contoh Tutor
+                          <Volume2 className="w-4 h-4 text-[#4F46E5]" />
+                          1. Dengarkan contoh
                         </button>
 
                         <button
@@ -1253,10 +1287,10 @@ export default function App() {
                             )
                           }
                           disabled={isSendingTurn}
-                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                          className="btn-primary"
                         >
-                          <Send className="w-3.5 h-3.5" />
-                          2. Ulangi &amp; Kirim Kalimat Ini ke {currentScenario.partnerName}
+                          <Send className="w-4 h-4" />
+                          2. Ulangi &amp; kirim ke {currentScenario.partnerName.split(" ")[0]}
                         </button>
                       </div>
                     </div>
@@ -1264,14 +1298,14 @@ export default function App() {
                 )}
 
                 {/* Interactive Bilingual & Per-Word Transcript Stream */}
-                <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                <div className="card p-4 sm:p-6 space-y-5">
+                  <div className="flex flex-col gap-3 pb-4 border-b border-slate-100">
                     <div>
                       <h3 className="text-base font-semibold text-slate-900">
-                        Transkrip Percakapan &amp; Terjemahan Per Kata (Bahasa Indonesia)
+                        Transkrip Percakapan
                       </h3>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        Setiap kalimat dilengkapi arti Bahasa Indonesia per kata. Klik kata mana saja untuk mendengar cara bacanya.
+                        Lengkap dengan arti per kata. Ketuk kata untuk dengar cara bacanya.
                       </p>
                     </div>
 
@@ -1281,13 +1315,11 @@ export default function App() {
                         onClick={() => setShowWordByWord((p) => !p)}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                           showWordByWord
-                            ? "bg-[#0284C7]/10 text-[#0284C7]"
+                            ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200"
                             : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                         }`}
                       >
-                        {showWordByWord
-                          ? "Sembunyikan Arti Per Kata"
-                          : "Tampilkan Arti Per Kata"}
+                        {showWordByWord ? "Arti per kata: on" : "Arti per kata: off"}
                       </button>
 
                       <button
@@ -1298,12 +1330,12 @@ export default function App() {
                         {showTranslations ? (
                           <>
                             <EyeOff className="w-3.5 h-3.5" />
-                            Sembunyikan Terjemahan
+                            Sembunyikan arti
                           </>
                         ) : (
                           <>
                             <Eye className="w-3.5 h-3.5" />
-                            Tampilkan Terjemahan
+                            Tampilkan arti
                           </>
                         )}
                       </button>
@@ -1321,21 +1353,21 @@ export default function App() {
                   </div>
 
                   {/* Transcript List */}
-                  <div className="space-y-4 max-h-[540px] overflow-y-auto pr-1">
+                  <div className="space-y-3 max-h-[560px] overflow-y-auto pr-1 -mr-1">
                     {transcript.map((turn) => {
                       const isPartner = turn.speaker === "partner";
                       return (
                         <div
                           key={turn.id}
-                          className={`p-4 rounded-xl border transition-colors ${
+                          className={`p-4 border transition-colors ${
                             isPartner
-                              ? "bg-slate-50/90 border-slate-200 mr-0 sm:mr-8"
-                              : "bg-[#0284C7]/[0.05] border-[#0284C7]/25 ml-0 sm:ml-8"
+                              ? "bg-slate-50 border-slate-200/80 rounded-2xl rounded-tl-md mr-3 sm:mr-12"
+                              : "bg-gradient-to-br from-indigo-50 to-violet-50 border-indigo-100 rounded-2xl rounded-tr-md ml-3 sm:ml-12"
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
-                            <div className="flex items-center gap-2">
-                              <span className="font-semibold text-slate-800">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className={`font-semibold truncate ${isPartner ? "text-slate-800" : "text-indigo-700"}`}>
                                 {turn.speakerName}
                               </span>
                               <span aria-hidden="true">·</span>
@@ -1344,23 +1376,27 @@ export default function App() {
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-0.5 shrink-0">
                               <button
                                 type="button"
+                                title="Dengarkan"
+                                aria-label="Dengarkan"
                                 onClick={() => handlePronounceText(turn.text)}
                                 disabled={isPronouncing}
-                                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-600 hover:text-[#0284C7] hover:bg-white rounded-md transition-colors whitespace-nowrap shrink-0"
+                                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-600 hover:text-[#4F46E5] hover:bg-white rounded-md transition-colors whitespace-nowrap shrink-0"
                               >
-                                <Volume2 className="w-3.5 h-3.5" />
-                                Dengarkan
+                                <Volume2 className="w-4 h-4" />
+                                <span className="hidden sm:inline">Dengarkan</span>
                               </button>
                               <button
                                 type="button"
+                                title="Bedah kalimat"
+                                aria-label="Bedah kalimat"
                                 onClick={() => setInspectedPhrase(turn.text)}
                                 className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-white rounded-md transition-colors whitespace-nowrap shrink-0"
                               >
-                                <BookOpen className="w-3.5 h-3.5" />
-                                Bedah Kalimat
+                                <BookOpen className="w-4 h-4" />
+                                <span className="hidden sm:inline">Bedah Kalimat</span>
                               </button>
                             </div>
                           </div>
@@ -1390,7 +1426,7 @@ export default function App() {
                             turn.wordBreakdown.length > 0 && (
                               <div className="mt-3 pt-3 border-t border-slate-200/70">
                                 <div className="text-[11px] font-medium text-slate-500 mb-1.5">
-                                  Terjemahan Bahasa Indonesia Per Kata (Klik kata untuk suara):
+                                  Arti per kata:
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
                                   {turn.wordBreakdown.map((w, idx) => (
@@ -1398,7 +1434,7 @@ export default function App() {
                                       key={idx}
                                       type="button"
                                       onClick={() => handlePronounceText(w.word)}
-                                      className="text-left px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#0284C7]/5 border border-slate-200 hover:border-[#0284C7]/40 transition-colors"
+                                      className="text-left px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#4F46E5]/5 border border-slate-200 hover:border-[#4F46E5]/40 transition-colors"
                                     >
                                       <div className="text-xs font-semibold text-slate-900">
                                         {w.word}
@@ -1406,7 +1442,7 @@ export default function App() {
                                       <div className="font-mono text-[10px] text-slate-400">
                                         {w.reading}
                                       </div>
-                                      <div className="text-[11px] font-medium text-[#0284C7]">
+                                      <div className="text-[11px] font-medium text-[#4F46E5]">
                                         {w.meaningId}
                                       </div>
                                     </button>
@@ -1419,12 +1455,12 @@ export default function App() {
                           {isPartner &&
                             turn.coachRepeatPromptId &&
                             turn.repeatTargetPhrase && (
-                              <div className="mt-3 p-3 rounded-lg bg-[#0284C7]/[0.06] border border-[#0284C7]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="mt-3 p-3 rounded-lg bg-[#4F46E5]/[0.06] border border-[#4F46E5]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div className="text-xs text-slate-700 space-y-0.5">
                                   <div className="font-semibold text-slate-900">
                                     Panduan Ulangi Kata: {turn.coachRepeatPromptId}
                                   </div>
-                                  <div className="font-medium text-[#0284C7]">
+                                  <div className="font-medium text-[#4F46E5]">
                                     “{turn.repeatTargetPhrase}”
                                   </div>
                                 </div>
@@ -1448,7 +1484,7 @@ export default function App() {
                                       )
                                     }
                                     disabled={isSendingTurn}
-                                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-md whitespace-nowrap shrink-0"
+                                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-md whitespace-nowrap shrink-0"
                                   >
                                     Ulangi Kalimat Ini
                                   </button>
@@ -1466,31 +1502,29 @@ export default function App() {
                       e.preventDefault();
                       handleSendPracticeMessage();
                     }}
-                    className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+                    className="pt-3 border-t border-slate-100 flex items-center gap-2"
                   >
                     <input
                       type="text"
                       value={textDraft}
                       onChange={(e) => setTextDraft(e.target.value)}
-                      placeholder={`Ketik latihan kalimat dalam ${currentScenario.language} (tutor akan mengoreksi jika ada kata kurang tepat)...`}
-                      className="flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0284C7]"
+                      placeholder={`Ketik kalimat dalam ${currentScenario.language}…`}
+                      className="field flex-1 min-w-0 !rounded-full !px-4"
                     />
                     <button
                       type="submit"
                       disabled={!textDraft.trim() || isSendingTurn}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+                      aria-label="Kirim dan cek kata"
+                      className="btn-primary !rounded-full shrink-0 !px-4"
                     >
                       {isSendingTurn ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          Mengecek Kata...
-                        </>
+                        <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        <>
-                          <Send className="w-4 h-4" />
-                          Kirim &amp; Cek Kata
-                        </>
+                        <Send className="w-4 h-4" />
                       )}
+                      <span className="hidden sm:inline">
+                        {isSendingTurn ? "Mengecek…" : "Kirim & Cek"}
+                      </span>
                     </button>
                   </form>
                 </div>
@@ -1499,7 +1533,7 @@ export default function App() {
               {/* RIGHT ZONE (4 cols): Koreksi Pilihan Kata + Kalimat Bantuan + Target Latihan */}
               <div className="lg:col-span-4 space-y-6">
                 {/* 1. Live Word Choice & Grammar Correction Feed (Prioritized as requested) */}
-                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+                <div className="card p-4 sm:p-5 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-semibold text-slate-900">
@@ -1518,7 +1552,7 @@ export default function App() {
                       {isGeneratingDebrief ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <Sparkles className="w-3.5 h-3.5 text-[#0284C7]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#4F46E5]" />
                       )}
                       Evaluasi
                     </button>
@@ -1528,7 +1562,7 @@ export default function App() {
                     <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3 text-xs">
                       <div className="font-semibold text-slate-900">
                         Evaluasi Percakapan ·{" "}
-                        <span className="font-mono text-[#0284C7]">
+                        <span className="font-mono text-[#4F46E5]">
                           {debrief.observedCefrAlignment}
                         </span>
                       </div>
@@ -1604,7 +1638,7 @@ export default function App() {
                               }
                               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded hover:bg-slate-100"
                             >
-                              <Volume2 className="w-3 h-3 text-[#0284C7]" />
+                              <Volume2 className="w-3 h-3 text-[#4F46E5]" />
                               Dengar
                             </button>
                             <button
@@ -1612,7 +1646,7 @@ export default function App() {
                               onClick={() =>
                                 handleSendPracticeMessage(item.correctedPhrase)
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#0284C7] bg-white border border-[#0284C7]/30 rounded hover:bg-[#0284C7]/5"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#4F46E5] bg-white border border-[#4F46E5]/30 rounded hover:bg-[#4F46E5]/5"
                             >
                               <Repeat className="w-3 h-3" />
                               Ulangi Kalimat Benar
@@ -1632,7 +1666,7 @@ export default function App() {
                 </div>
 
                 {/* 2. Contextual Scaffolding Prompts with Per-Word Meaning */}
-                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+                <div className="card p-4 sm:p-5 space-y-4">
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900">
                       02. Contoh Kalimat Percakapan &amp; Arti Per Kata
@@ -1653,7 +1687,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => handlePronounceText(prompt.target)}
-                              className="px-2 py-1 text-xs font-medium text-slate-600 hover:text-[#0284C7] bg-white border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0"
+                              className="px-2 py-1 text-xs font-medium text-slate-600 hover:text-[#4F46E5] bg-white border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0"
                             >
                               Dengar
                             </button>
@@ -1663,7 +1697,7 @@ export default function App() {
                                 handleSendPracticeMessage(prompt.target)
                               }
                               disabled={isSendingTurn}
-                              className="px-2.5 py-1 text-xs font-medium text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-md transition-colors whitespace-nowrap shrink-0"
+                              className="px-2.5 py-1 text-xs font-medium text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-md transition-colors whitespace-nowrap shrink-0"
                             >
                               Ucapkan
                             </button>
@@ -1699,7 +1733,7 @@ export default function App() {
                 </div>
 
                 {/* 3. Scenario Objectives / Milestones */}
-                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+                <div className="card p-4 sm:p-5 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-slate-900">
                       03. Target Latihan Skenario
@@ -1815,7 +1849,7 @@ export default function App() {
                     key={sc.id}
                     className={`bg-white border rounded-xl overflow-hidden flex flex-col justify-between transition-colors ${
                       isSelected
-                        ? "border-[#0284C7]"
+                        ? "border-[#4F46E5]"
                         : "border-slate-200 hover:border-slate-300"
                     }`}
                   >
@@ -1896,7 +1930,7 @@ export default function App() {
                     value={vocabSearch}
                     onChange={(e) => setVocabSearch(e.target.value)}
                     placeholder="Cari kata atau arti Indonesia..."
-                    className="pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0284C7]"
+                    className="pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                   />
                 </div>
 
@@ -1917,7 +1951,7 @@ export default function App() {
 
             <form
               onSubmit={handleSaveCustomVocab}
-              className="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+              className="card p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
             >
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
@@ -1969,7 +2003,7 @@ export default function App() {
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 Tambah Kata
@@ -1980,7 +2014,7 @@ export default function App() {
               {filteredVocabulary.map((card) => (
                 <div
                   key={card.id}
-                  className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4"
+                  className="card p-4 sm:p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
@@ -1996,7 +2030,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => handlePronounceText(card.term)}
-                          className="p-1.5 text-slate-500 hover:text-[#0284C7] hover:bg-slate-100 rounded-md transition-colors"
+                          className="p-1.5 text-slate-500 hover:text-[#4F46E5] hover:bg-slate-100 rounded-md transition-colors"
                           title="Dengarkan pengucapan"
                         >
                           <Volume2 className="w-4 h-4" />
@@ -2022,7 +2056,7 @@ export default function App() {
                     <p className="font-mono text-xs text-slate-500">
                       Cara baca: {card.readingOrPhonetic}
                     </p>
-                    <p className="text-sm font-medium text-[#0284C7] pt-1">
+                    <p className="text-sm font-medium text-[#4F46E5] pt-1">
                       Arti: {card.translation}
                     </p>
                     <p className="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
@@ -2082,7 +2116,7 @@ export default function App() {
                 type="button"
                 onClick={handleGenerateDebrief}
                 disabled={isGeneratingDebrief}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 {isGeneratingDebrief ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -2094,7 +2128,7 @@ export default function App() {
             </div>
 
             {debrief && (
-              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+              <div className="card p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-200">
                   <div>
                     <div className="text-xs text-slate-500">
@@ -2136,7 +2170,7 @@ export default function App() {
               </div>
             )}
 
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -2192,7 +2226,7 @@ export default function App() {
                             }
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors"
                           >
-                            <Volume2 className="w-3.5 h-3.5 text-[#0284C7]" />
+                            <Volume2 className="w-3.5 h-3.5 text-[#4F46E5]" />
                             Dengar
                           </button>
                         </td>
@@ -2207,7 +2241,7 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-slate-200 bg-white px-6 py-4 mt-12">
+      <footer className="hidden md:block border-t border-slate-200/70 bg-white/60 backdrop-blur px-6 py-5 mt-4">
         <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
             LinguaLive · Belajar Percakapan Bahasa Inggris &amp; Bahasa Asing Dari Dasar dengan Terjemahan Indonesia Per Kata

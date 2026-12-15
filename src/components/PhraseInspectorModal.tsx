@@ -103,7 +103,7 @@ export const PhraseInspectorModal: React.FC<PhraseInspectorModalProps> = memo(({
       aria-modal="true"
       aria-labelledby="phrase-inspector-title"
     >
-      <div className="bg-white border border-slate-200 rounded-xl max-w-2xl w-full p-6 shadow-lg max-h-[88vh] overflow-y-auto">
+      <div className="card max-w-2xl w-full p-4 sm:p-6 shadow-lg max-h-[88vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
@@ -136,7 +136,7 @@ export const PhraseInspectorModal: React.FC<PhraseInspectorModalProps> = memo(({
               type="button"
               onClick={() => onPronounce(phrase)}
               disabled={isPronouncing}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               {isPronouncing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -170,7 +170,7 @@ export const PhraseInspectorModal: React.FC<PhraseInspectorModalProps> = memo(({
 
           {loading && (
             <div className="py-8 flex items-center gap-3 text-sm text-slate-600">
-              <Loader2 className="w-5 h-5 animate-spin text-[#0284C7]" />
+              <Loader2 className="w-5 h-5 animate-spin text-[#4F46E5]" />
               <span>Membedah arti Bahasa Indonesia per kata &amp; struktur kalimat...</span>
             </div>
           )}
@@ -195,7 +195,7 @@ export const PhraseInspectorModal: React.FC<PhraseInspectorModalProps> = memo(({
                         key={idx}
                         type="button"
                         onClick={() => onPronounce(token.word)}
-                        className="text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-[#0284C7]/5 border border-slate-200 hover:border-[#0284C7]/40 transition-colors"
+                        className="text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-[#4F46E5]/5 border border-slate-200 hover:border-[#4F46E5]/40 transition-colors"
                       >
                         <div className="text-sm font-semibold text-slate-900">
                           {token.word}
@@ -203,7 +203,7 @@ export const PhraseInspectorModal: React.FC<PhraseInspectorModalProps> = memo(({
                         <div className="font-mono text-[11px] text-slate-500">
                           {token.reading}
                         </div>
-                        <div className="text-xs font-medium text-[#0284C7] mt-0.5">
+                        <div className="text-xs font-medium text-[#4F46E5] mt-0.5">
                           = {token.meaningId}
                         </div>
                       </button>
@@ -261,7 +261,7 @@ export const PhraseInspectorModal: React.FC<PhraseInspectorModalProps> = memo(({
               {analysis.alternativeExpressions?.length > 0 && (
                 <div>
                   <div className="flex items-center gap-2 text-xs font-medium text-slate-600 mb-2">
-                    <BookOpen className="w-3.5 h-3.5 text-[#0284C7]" />
+                    <BookOpen className="w-3.5 h-3.5 text-[#4F46E5]" />
                     <span>Alternatif Pilihan Kata yang Lebih Tepat / Natural</span>
                   </div>
                   <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg bg-white">
@@ -281,7 +281,7 @@ export const PhraseInspectorModal: React.FC<PhraseInspectorModalProps> = memo(({
                         <button
                           type="button"
                           onClick={() => onPronounce(alt.phrase)}
-                          className="p-2 text-slate-600 hover:text-[#0284C7] hover:bg-slate-100 rounded-lg transition-colors shrink-0"
+                          className="p-2 text-slate-600 hover:text-[#4F46E5] hover:bg-slate-100 rounded-lg transition-colors shrink-0"
                           title="Dengarkan pengucapan"
                         >
                           <Volume2 className="w-4 h-4" />

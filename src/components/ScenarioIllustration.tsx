@@ -39,7 +39,7 @@ export const ScenarioIllustration: React.FC<ScenarioIllustrationProps> = memo(({
     studio: {
       bg: "from-[#0F172A] via-[#1E293B] to-[#0B1120]",
       stroke: "#34D399",
-      accent: "#0284C7",
+      accent: "#4F46E5",
       surface: "#1E293B",
     },
     market: {
