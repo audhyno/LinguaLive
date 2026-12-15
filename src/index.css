@@ -7,9 +7,17 @@
     --font-mono: 'JetBrains Mono', monospace;
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: var(--font-sans);
-    background-color: #F8FAFC;
+    background-color: #F5F6FB;
+    background-image:
+      radial-gradient(60rem 30rem at 100% -10%, rgba(99, 102, 241, 0.10), transparent 60%),
+      radial-gradient(40rem 24rem at -10% 0%, rgba(14, 165, 233, 0.08), transparent 60%);
+    background-attachment: fixed;
     color: #0F172A;
     overflow-x: hidden;
   }
@@ -21,6 +29,99 @@
   .font-mono, .tabular-nums {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: rgba(79, 70, 229, 0.15);
+    color: #3730A3;
+  }
+}
+
+@utility card {
+  background-color: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -16px rgba(15, 23, 42, 0.12);
+}
+
+@utility field {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #0F172A;
+  background-color: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  transition: border-color 150ms, box-shadow 150ms, background-color 150ms;
+  &:focus {
+    outline: none;
+    background-color: #fff;
+    border-color: #818CF8;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+  }
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #fff;
+  border-radius: 0.75rem;
+  background-image: linear-gradient(135deg, #4F46E5, #7C3AED);
+  box-shadow: 0 8px 20px -10px rgba(79, 70, 229, 0.7);
+  transition: transform 150ms, box-shadow 150ms, opacity 150ms;
+  &:hover:not(:disabled) {
+    box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.9);
+    transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+@utility btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #334155;
+  background-color: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  transition: background-color 150ms, border-color 150ms;
+  &:hover:not(:disabled) {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
