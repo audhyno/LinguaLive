@@ -1,0 +1,10 @@
+{
+  "name": "LinguaLive — Real-Time AI Language Partner",
+  "description": "Immersive conversational language learning studio powered by Gemini Live API with real-time native voice dialogue, live bilingual transcription, grammar coaching, and cultural roleplay scenarios.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
