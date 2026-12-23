@@ -1045,7 +1045,7 @@ export default function App() {
       </nav>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-8 pb-28 md:pb-10">
+      <main className="flex-1 max-w-[1380px] w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-8 pb-6 md:pb-10">
         {liveError && (
           <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start justify-between gap-4">
             <div className="flex items-start gap-3 text-sm text-amber-900">
@@ -2241,12 +2241,18 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="hidden md:block border-t border-slate-200/70 bg-white/60 backdrop-blur px-6 py-5 mt-4">
+      <footer className="border-t border-slate-200/70 bg-white/60 backdrop-blur px-6 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-5 mt-4">
         <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
-            LinguaLive · Belajar Percakapan Bahasa Inggris &amp; Bahasa Asing Dari Dasar dengan Terjemahan Indonesia Per Kata
+            <span className="hidden md:inline">
+              LinguaLive · Belajar Percakapan Bahasa Inggris &amp; Bahasa Asing Dari Dasar dengan Terjemahan Indonesia Per Kata ·{" "}
+            </span>
+            Dibuat oleh{" "}
+            <a href="https://audhyno.vercel.app" className="underline underline-offset-2 hover:text-slate-900" target="_blank" rel="noopener">
+              Dude Audhyno Danarto
+            </a>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-4">
             <button
               type="button"
               onClick={() => setActiveTab("studio")}
